@@ -1,43 +1,59 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
+import { Tabs } from "expo-router";
+import React, { useState, useEffect } from "react";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { HapticTab } from "@/app-example/components/haptic-tab";
+import { Colors } from "@/app-example/constants/theme";
+import { storage, STORAGE_KEYS } from "@/lib/storage";
 
-import { HapticTab } from '@/app-example/components/haptic-tab';
-import { IconSymbol } from '@/app-example/components/ui/icon-symbol.ios';
-import { Colors } from '@/app-example/constants/theme';
-import { useColorScheme } from 'react-native';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const [darkMode, setDarkMode] = useState(false);
+
+  // Load dark mode from storage for tabBar background
+  useEffect(() => {
+    const loadTheme = async () => {
+      const storedTheme = await storage.get(STORAGE_KEYS.THEME);
+      if (storedTheme !== null) setDarkMode(storedTheme);
+    };
+    loadTheme();
+  }, []);
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
+        tabBarActiveTintColor: Colors.light.tint,
         headerShown: false,
         tabBarButton: HapticTab,
         tabBarStyle: {
-          backgroundColor: "black",
+          backgroundColor: darkMode ? "#121212" : "#fff",
         },
-      }}>
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
+          title: "Home",
           tabBarIcon: ({ color }) => <MaterialIcons name="house" size={24} color={color} />,
         }}
       />
       <Tabs.Screen
         name="library"
         options={{
-          title: 'Your library',
+          title: "Your Library",
           tabBarIcon: ({ color }) => <MaterialIcons name="library-music" size={24} color={color} />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'profile',
+          title: "Profile",
           tabBarIcon: ({ color }) => <MaterialIcons name="person" size={24} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="settings"
+        options={{
+          title: "Settings",
+          tabBarIcon: ({ color }) => <MaterialIcons name="settings" size={24} color={color} />,
         }}
       />
     </Tabs>
